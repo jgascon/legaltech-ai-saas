@@ -137,7 +137,7 @@ def analyze_stored_document(payload: AnalysisRequest, db: Session = Depends(get_
             SELECT content
             FROM document_chunks
             WHERE document_id = :doc_id
-            ORDER BY embedding_str::<=> :q_vector
+            ORDER BY CAST(embedding_str AS vector) <=> CAST(:q_vector AS vector)
             LIMIT 3;
         """)
 
