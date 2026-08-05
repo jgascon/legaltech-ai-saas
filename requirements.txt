@@ -1,0 +1,16 @@
+fastapi==0.111.0  # Framework to create fast microservices.
+uvicorn==0.30.1  # Fast async web server for python.
+pydantic==2.7.4  # Fast api checker of POST requests (check all sent params).
+pydantic-settings==2.3.4
+psycopg2-binary==2.9.9  # Connection with PostgreSQL databases.
+sqlalchemy==2.0.31  # Connect with databases.
+langchain==0.2.6  # Connect with Large Language Models (LLM).
+langchain-openai==0.1.13  # Connect with Openai's Large Language Models (LLM).
+langchain-groq==0.1.5  # Connect with Groq's Large Language Models (LLM).
+pypdf==4.2.0  # Extract text from a pdf.
+python-multipart==0.0.9  # Process multipart html forms.
+pytest==8.2.2
+httpx==0.27.0
+ruff==0.4.10
+pre-commit==3.7.1
+langchain-groq==0.1.5

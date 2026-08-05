@@ -1,0 +1,34 @@
+
+services:
+  # Servicio de la Base de Datos
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: legaltech_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: secure_password_123
+      POSTGRES_DB: legaltech_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Servicio de nuestra API Backend
+  web:
+    build: .
+    container_name: legaltech_api
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/app/src
+    environment:
+      - DATABASE_URL=postgresql://app_user:secure_password_123@db:5432/legaltech_db
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
