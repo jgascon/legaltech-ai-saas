@@ -18,9 +18,7 @@ class DocumentChunk(Base):
     document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
     content = Column(Text, nullable=False)      # El texto plano del fragmento del contrato
 
-    # IMPORTANTE: Guardamos el vector en crudo. pgvector mapea esto automáticamente en la DB.
-    # Los embeddings estándar de OpenAI (text-embedding-3-small) tienen 1536 dimensiones.
-    # Usamos text para interactuar mediante sentencias SQL nativas de pgvector más adelante.
+    # Los embeddings de Hugging Face (all-MiniLM-L6-v2) tienen 384 dimensiones.
     embedding_str = Column(Text, nullable=False)
 
     document = relationship("Document", back_populates="chunks")
