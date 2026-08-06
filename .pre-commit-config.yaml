@@ -1,0 +1,9 @@
+repos:
+  - repo: https://github.com
+    rev: v0.4.10
+    hooks:
+      # Ejecuta el linter para buscar errores y ordenar importaciones
+      - id: ruff
+        args: [ --fix ]
+      # Ejecuta el formateador para ajustar espacios, sangrías y saltos de línea
+      - id: ruff-format

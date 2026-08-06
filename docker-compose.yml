@@ -1,6 +1,6 @@
 
 services:
-  # Servicio de la Base de Datos
+  # 1. Base de Datos Relacional y Vectorial
   db:
     image: pgvector/pgvector:pg16
     container_name: legaltech_postgres
@@ -13,22 +13,48 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d legaltech_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  # Servicio de nuestra API Backend
+  # 2. API Backend (FastAPI + Python)
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: legaltech_api
     restart: always
     ports:
       - "8000:8000"
     volumes:
-      - ./src:/app/src
+      - .:/app
     environment:
       - DATABASE_URL=postgresql://app_user:secure_password_123@db:5432/legaltech_db
     env_file:
       - .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+
+  # 3. Interfaz de Usuario (Next.js + TypeScript)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: legaltech_frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/.next # Evita que los archivos locales sobreescriban la caché de compilación de Docker
+      - /app/node_modules
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - web
 
 volumes:
   postgres_data:

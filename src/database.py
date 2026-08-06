@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import declarative_base, sessionmaker
+
 from src.config import settings
 
 # Configuración del motor de SQLAlchemy (Modo síncrono para simplicidad del MVP)
@@ -11,6 +12,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 # Clase base de la que heredarán todos los modelos de tablas (Tablas de usuarios, documentos, etc.)
 Base = declarative_base()
 
+
 def init_db():
     """Inicializa la base de datos activando pgvector y creando las tablas."""
     with engine.connect() as conn:
@@ -20,6 +22,7 @@ def init_db():
 
     # Crea todas las tablas que hereden de 'Base' (lo usaremos en el siguiente paso)
     Base.metadata.create_all(bind=engine)
+
 
 def get_db():
     """Generador de sesiones para inyectar en los endpoints de FastAPI."""
