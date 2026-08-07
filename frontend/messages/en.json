@@ -1,0 +1,16 @@
+{
+  "Dashboard": {
+    "title": "Legal Contract Audit SaaS",
+    "subtitle": "Semantic extraction of critical clauses using RAG architecture.",
+    "uploadTitle": "1. Upload Your Legal Contract (PDF)",
+    "uploadButton": "Index Contract",
+    "uploadSuccess": "Contract successfully indexed in pgvector. ID:",
+    "analyzeTitle": "2. Audit Clauses with Artificial Intelligence",
+    "analyzeButton": "Run Legal Audit",
+    "processing": "Processing...",
+    "analyzing": "Analyzing Vector Context...",
+    "placeholder": "Ex: What are the penalties for early termination?",
+    "result": "Analysis Result",
+    "risk": "RISK"
+  }
+}

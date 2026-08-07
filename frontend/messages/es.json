@@ -1,0 +1,16 @@
+{
+  "Dashboard": {
+    "title": "SaaS de Auditoría de Contratos Legales",
+    "subtitle": "Extracción semántica de cláusulas críticas mediante arquitectura RAG.",
+    "uploadTitle": "1. Carga tu Contrato Legal (PDF)",
+    "uploadButton": "Indexar Contrato",
+    "uploadSuccess": "Contrato indexado con éxito en pgvector. ID:",
+    "analyzeTitle": "2. Auditar Cláusulas con Inteligencia Artificial",
+    "analyzeButton": "Ejecutar Auditoría Jurídica",
+    "processing": "Procesando...",
+    "analyzing": "Analizando Contexto Vectorial...",
+    "placeholder": "Ej: ¿Cuáles son las penalizaciones por rescisión anticipada?",
+    "result": "Resultado del Análisis",
+    "risk": "RIESGO"
+  }
+}
