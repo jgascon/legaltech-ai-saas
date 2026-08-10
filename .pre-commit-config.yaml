@@ -1,9 +1,16 @@
 repos:
-  - repo: https://github.com
-    rev: v0.4.10
+  - repo: local
     hooks:
-      # Ejecuta el linter para buscar errores y ordenar importaciones
-      - id: ruff
-        args: [ --fix ]
-      # Ejecuta el formateador para ajustar espacios, sangrías y saltos de línea
+      - id: ruff-check
+        name: ruff check  
+        entry: ruff check --fix
+        language: system
+        types: [python]
+        stages: [pre-commit]
+
       - id: ruff-format
+        name: ruff format  
+        entry: ruff format
+        language: system
+        types: [python]
+        stages: [pre-commit]
