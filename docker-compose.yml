@@ -1,6 +1,6 @@
 
 services:
-  # 1. Base de Datos Relacional y Vectorial
+  # 1. Database of Data and AI Vectors
   db:
     image: pgvector/pgvector:pg16
     container_name: legaltech_postgres
@@ -38,7 +38,7 @@ services:
       db:
         condition: service_healthy
 
-  # 3. Interfaz de Usuario (Next.js + TypeScript)
+  # 3. User Interface (Next.js + TypeScript)
   frontend:
     build:
       context: ./frontend
@@ -49,7 +49,7 @@ services:
       - "3000:3000"
     volumes:
       - ./frontend:/app
-      - /app/.next # Evita que los archivos locales sobreescriban la caché de compilación de Docker
+      - /app/.next # Prevent local files overwrite the cache of Docker
       - /app/node_modules
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:8000

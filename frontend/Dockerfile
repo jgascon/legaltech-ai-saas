@@ -1,19 +1,19 @@
-# Usa una imagen oficial de Node.js ligera
+# Use an official lightweight Node.js image
 FROM node:20-slim
 
 WORKDIR /app
 
-# Copia los archivos de configuración de dependencias
+# Copy the dependency configuration files
 COPY package*.json ./
 
-# Instala las dependencias del proyecto
+# Install the project dependencies
 RUN npm install
 
-# Copia el resto del código del frontend
+# Copy the rest of the frontend code
 COPY . .
 
-# Expone el puerto por defecto de Next.js en desarrollo
+# Exposes the default port for Next.js under development
 EXPOSE 3000
 
-# Comando para ejecutar Next.js en modo desarrollo con recarga en vivo
+# Command to run Next.js in development mode with live reload
 CMD ["npm", "run", "dev"]

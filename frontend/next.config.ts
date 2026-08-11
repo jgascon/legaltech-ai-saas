@@ -4,7 +4,7 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Tus configuraciones previas si las hubiera
+  // Your previous settings, if any.
 };
 
 export default withNextIntl(nextConfig);

@@ -13,17 +13,17 @@ from src.services.ai_service import ai_service
 
 app = FastAPI(title="LegalTech AI SaaS API", version="1.0.0")
 
-# Permitir que el frontend se comunique con nuestra API sin bloqueos del navegador
+# Allowing the frontend be able to comunicate with our API without web browsing CORS blocking
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # En producción cámbialo por la URL exacta de tu frontend
+    allow_origins=["*"],  # TODO: In production set here the URL of the frontend
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# Evento de inicio de FastAPI: Levanta la base de datos antes de recibir peticiones
+# FastAPI Starting: Init the DB before receiving any request
 @app.on_event("startup")
 def on_startup():
     init_db()
@@ -31,14 +31,14 @@ def on_startup():
 
 @app.get("/")
 def read_root():
-    return {"status": "online", "message": "API e Infraestructura de Base de Datos listas"}
+    return {"status": "online", "message": "API and Database ready"}
 
 
-# Endpoint de prueba para verificar que la extensión pgvector responde perfectamente
+# Test Endpoint to check if the AI pgvector API extension works as expected
 @app.get("/test-db")
 def test_database_connection(db: Session = Depends(get_db)):
     try:
-        # Consultamos si la extensión vector está activa en PostgreSQL
+        # Checking if vector extension is enabled in PostgreSQL
         result = db.execute(
             text("SELECT extname FROM pg_extension WHERE extname = 'vector';")
         ).fetchone()
@@ -46,24 +46,24 @@ def test_database_connection(db: Session = Depends(get_db)):
         if result:
             return {
                 "status": "success",
-                "database": "Conectada",
-                "pgvector_extension": "Activa y lista",
+                "database": "Connected",
+                "pgvector_extension": "Enabled and ready",
             }
-        return {"status": "error", "message": "La extensión pgvector no se pudo inicializar"}
+        return {"status": "error", "message": "ERROR: pgvector extension not found"}
     except Exception as e:
         return {"status": "error", "error_detail": str(e)}
 
 
 @app.post("/upload")
 def upload_and_process_pdf(file: UploadFile = File(...), db: Session = Depends(get_db)):
-    # 1. Validar que el archivo cargado sea estrictamente un PDF
+    # 1. Check if the loaded file is actually a valid PDF
     if not file.filename.endswith(".pdf"):
         raise HTTPException(
-            status_code=400, detail="El archivo enviado debe ser un formato PDF válido."
+            status_code=400, detail="The file submitted must be in a valid PDF format."
         )
 
     try:
-        # 2. Leer el archivo binario directamente en memoria (sin guardarlo en el disco)
+        # 2. Read the binary file from memory (without saving it on disk)
         pdf_content = file.file.read()
         pdf_reader = PdfReader(io.BytesIO(pdf_content))
 
@@ -76,19 +76,22 @@ def upload_and_process_pdf(file: UploadFile = File(...), db: Session = Depends(g
         if not full_text.strip():
             raise HTTPException(
                 status_code=400,
-                detail="No se pudo extraer texto del PDF. ¿Es un documento escaneado como imagen?",
+                detail="""
+                  Text could not be extracted from the PDF.
+                  Is it a scanned document as an image?
+                """,
             )
 
-        # 3. Guardar el registro principal del documento en la base de datos
+        # 3. Save the main record of the document in the database
         db_document = models.Document(filename=file.filename)
         db.add(db_document)
         db.commit()
         db.refresh(db_document)
 
-        # 4. Dividir el texto en fragmentos (Chunks) fijos de ~1000 caracteres
-        # Esto asegura que los fragmentos quepan bien en el contexto de OpenAI más adelante
+        # 4. Divide the text in fixed fragments (Chunks) of ~1000 characters
+        # This ensures that the fragments fit in the AI context ahead.
         chunk_size = 1000
-        overlap = 200  # Solapamiento para no perder contexto entre cortes de texto
+        overlap = 200  # Overlapping in order not to lose context between chunks.
 
         chunks = []
         start = 0
@@ -98,25 +101,25 @@ def upload_and_process_pdf(file: UploadFile = File(...), db: Session = Depends(g
             chunks.append(chunk_content)
             start += chunk_size - overlap
 
-        # 5. Generar embeddings y guardar cada fragmento de forma masiva
+        # 5. Generate embeddings and save them with each corresponding fragment
         for chunk in chunks:
             if not chunk.strip():
                 continue
 
-            # Llamamos a OpenAI para convertir el texto en un array de floats
+            # Calling ai_service in order to convert each text to an array of floats (embedding)
             vector = ai_service.generate_embedding(chunk)
 
-            # Convertimos el array de floats a un string con formato PostgreSQL
+            # Converting each array of floats to a PostgreSQL-formatted string
             # (ej: '[0.12, -0.4, 0.9]')
             vector_string = f"[{','.join(map(str, vector))}]"
 
-            # Instanciamos el modelo de la tabla
+            # Instantiate the table model
             db_chunk = models.DocumentChunk(
                 document_id=db_document.id, content=chunk, embedding_str=vector_string
             )
             db.add(db_chunk)
 
-        db.commit()  # Confirmamos la inserción de todos los chunks vectorizados
+        db.commit()  # Commit the insert of all the vectorized chunks
 
         return {
             "status": "success",
@@ -127,9 +130,7 @@ def upload_and_process_pdf(file: UploadFile = File(...), db: Session = Depends(g
 
     except Exception as e:
         db.rollback()
-        raise HTTPException(
-            status_code=500, detail=f"Error interno procesando el archivo: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Internal error processing the file: {str(e)}")
 
 
 class AnalysisRequest(BaseModel):
@@ -139,20 +140,20 @@ class AnalysisRequest(BaseModel):
 
 @app.post("/analyze")
 def analyze_stored_document(payload: AnalysisRequest, db: Session = Depends(get_db)):
-    # 1. Verificar si el documento existe en nuestro sistema
+    # 1. Verify if the file does exist in the system
     document = db.query(models.Document).filter(models.Document.id == payload.document_id).first()
     if not document:
-        raise HTTPException(status_code=404, detail="El ID de documento especificado no existe.")
+        raise HTTPException(status_code=404, detail="The specified document ID does not exist.")
 
     try:
-        # 2. Convertir la pregunta del usuario en un vector matemático
+        # 2. Converting the user question to a vector (embedding)
         question_vector = ai_service.generate_embedding(payload.question)
         question_vector_str = f"[{','.join(map(str, question_vector))}]"
 
-        # 3. Búsqueda de Similitud Semántica (RAG) en PostgreSQL usando pgvector
-        # Usamos el operador '<=>' que calcula la distancia coseno.
-        # Ordenamos de menor a mayor distancia.
-        # Filtramos para buscar únicamente los fragmentos que pertenezcan al documento indicado.
+        # 3. Semantic Similarity Search (RAG) in PostgreSQL using pgvector
+        # We use the operator '<=>' which calculates the cosine distance.
+        # We ordered from least to greatest distance.
+        # We filter to search only for fragments that belong to the specified document.
         query = text("""
             SELECT content
             FROM document_chunks
@@ -165,11 +166,11 @@ def analyze_stored_document(payload: AnalysisRequest, db: Session = Depends(get_
             query, {"doc_id": payload.document_id, "q_vector": question_vector_str}
         ).fetchall()
 
-        # 4. Consolidar los 3 fragmentos más relevantes en un único bloque de texto
+        # 4. Consolidate the 3 most relevant fragments into a single block of text
         context_fragments = [row[0] for row in results]
         unified_context = "\n---\n".join(context_fragments)
 
-        # 5. Enviar el contexto filtrado y la pregunta al servicio de IA estructurado
+        # 5. Send the filtered context and the question to the structured AI service
         ai_response = ai_service.analyze_contract_clauses(
             contract_context=unified_context, question=payload.question
         )
@@ -177,10 +178,10 @@ def analyze_stored_document(payload: AnalysisRequest, db: Session = Depends(get_
         return {"status": "success", "document_id": payload.document_id, "analysis": ai_response}
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error en la fase de análisis: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error in the analysis phase: {str(e)}")
 
 
-# Definimos el esquema de entrada para la prueba de IA
+# We define the input scheme for the AI ​​test
 class AuditTestInput(BaseModel):
     contract_text: str
     question: str
@@ -188,14 +189,14 @@ class AuditTestInput(BaseModel):
 
 @app.post("/test-ai")
 def test_ai_integration(payload: AuditTestInput):
-    # Test 1: Comprobar que podemos generar vectores
+    # Test 1: Verify that vectors can be generated
     try:
         sample_vector = ai_service.generate_embedding(payload.contract_text[:30])
-        vector_status = f"Correcto (Dimensiones: {len(sample_vector)})"
+        vector_status = f"Correct (Dimensions: {len(sample_vector)})"
     except Exception as e:
-        vector_status = f"Error al generar embedding: {str(e)}"
+        vector_status = f"Error generating embedding: {str(e)}"
 
-    # Test 2: Comprobar que el modelo analiza y devuelve el JSON estructurado
+    # Test 2: Verify that the model parses and returns structured JSON
     ai_analysis = ai_service.analyze_contract_clauses(
         contract_context=payload.contract_text, question=payload.question
     )

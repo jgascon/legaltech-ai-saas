@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl"; // 1. Importar el hook de traducción
+import { useTranslations } from "next-intl"; // 1. Import the translation hook
 
 export default function FileUploader() {
-  const t = useTranslations("Dashboard"); // 2. Inicializar el nodo del JSON
+  const t = useTranslations("Dashboard"); // 2. Initialize the JSON node
 
   const [file, setFile] = useState<File | null>(null);
   const [documentId, setDocumentId] = useState<number | null>(null);
@@ -28,7 +28,7 @@ export default function FileUploader() {
       const data = await res.json();
       if (res.ok) setDocumentId(data.document_id);
     } catch (err) {
-      console.error("Error al subir archivo", err);
+      console.error("Error uploading file", err);
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export default function FileUploader() {
       const data = await res.json();
       if (res.ok) setAnalysis(data.analysis);
     } catch (err) {
-      console.error("Error en el análisis", err);
+      console.error("Error analyzing", err);
     } finally {
       setLoading(false);
     }
@@ -62,7 +62,7 @@ export default function FileUploader() {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto p-6">
-      {/* 3. Sección de Carga Traducida */}
+      {/* 3. Translated loaded section */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-md">
         <h2 className="text-xl font-bold mb-4 text-white">{t("uploadTitle")}</h2>
         <div className="flex gap-4 items-center">
@@ -87,7 +87,7 @@ export default function FileUploader() {
         )}
       </div>
 
-      {/* 4. Sección de Auditoría Traducida */}
+      {/* 4. Translated Audit Section */}
       {documentId && (
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-md transition-all">
           <h2 className="text-xl font-bold mb-4 text-white">{t("analyzeTitle")}</h2>
@@ -108,16 +108,16 @@ export default function FileUploader() {
             </button>
           </form>
 
-          {/* Renderizado de la Respuesta */}
+          {/* Answer Rendering */}
           {analysis && (
             <div className="mt-6 border-t border-slate-800 pt-6 space-y-4">
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-semibold text-white">{t("result")}</h3>
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-bold ${
-                    analysis.risk_level === "ALTO"
+                    analysis.risk_level === "HIGH"
                       ? "bg-red-950 text-red-400 border border-red-800"
-                      : analysis.risk_level === "MEDIO"
+                      : analysis.risk_level === "MEDIUM"
                       ? "bg-amber-950 text-amber-400 border border-amber-800"
                       : "bg-emerald-950 text-emerald-400 border border-emerald-800"
                   }`}

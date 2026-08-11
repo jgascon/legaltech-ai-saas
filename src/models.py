@@ -10,7 +10,7 @@ class Document(Base):
     id = Column(Integer, primary_key=True, index=True)
     filename = Column(String, nullable=False)
 
-    # Relación uno-a-muchos: Un documento tiene muchos fragmentos vectorizados
+    # Relationship 1-to-many: A document has many vectorized fragments
     chunks = relationship("DocumentChunk", back_populates="document", cascade="all, delete-orphan")
 
 
@@ -19,9 +19,9 @@ class DocumentChunk(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
-    content = Column(Text, nullable=False)  # El texto plano del fragmento del contrato
+    content = Column(Text, nullable=False)  # Plain text of a fragment of the contract
 
-    # Los embeddings de Hugging Face (all-MiniLM-L6-v2) tienen 384 dimensiones.
+    # Hugging Face embeddings (all-MiniLM-L6-v2) have 384 dimensions.
     embedding_str = Column(Text, nullable=False)
 
     document = relationship("Document", back_populates="chunks")

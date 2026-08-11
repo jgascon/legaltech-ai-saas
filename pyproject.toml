@@ -1,26 +1,23 @@
 [tool.ruff]
-# Directorios que el linter y el formateador deben analizar
+# Directories to analyze by linter and formatter
 src = ["src", "tests"]
 
-# Versión de Python objetivo para optimizar la sintaxis
+# Version of Python to optimize sintaxis
 target-version = "py311"
 
-# Longitud máxima de línea estándar en la industria
+# Max line lenght, standard of the industry
 line-length = 100
 
 [tool.ruff.lint]
-# E/W = Errores y Advertencias de estilo (PEP8)
-# F = Errores de lógica e importaciones huérfanas (Flake8)
-# I = Ordenar automáticamente los 'imports' (Isort)
+# E/W = Errors and style warnings (PEP8)
+# F = Logic errors and orphan imports (Flake8)
+# I = Sort imports (Isort)
 select = ["E", "W", "F", "I"]
 ignore = []
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
 
-# ==============================================================================
-# 🧪 CONFIGURACIÓN DE PYTEST (Para limpiar los warnings de la consola)
-# ==============================================================================
 [tool.pytest.ini_options]
 filterwarnings = [
     "ignore::DeprecationWarning",
