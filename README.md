@@ -1,12 +1,12 @@
 # LegalTech AI SaaS - Intelligent Contract Risk Audit
 
-[![Python CI Pipeline](https://github.com[YOUR_USERNAME]/legaltech-ai-saas/actions/workflows/ci.yml/badge.svg)](https://github.com[YOUR_USERNAME]/legaltech-ai-saas/actions)
+[![Python CI Pipeline](https://github.com/jgascon/legaltech-ai-saas/actions/workflows/ci.yml/badge.svg)](https://github.com/jgascon/legaltech-ai-saas/actions)
 [![Code Style: Ruff](https://shields.io)](https://github.comastral-sh/ruff)
 [![License: MIT](https://shields.io)](https://opensource.org)
 
 A production-ready Full-Stack **Retrieval-Augmented Generation (RAG)** MVP tailored for FinTech and LegalTech startups. This application allows users to securely upload financial or legal contracts in PDF format, index their semantic contents into a relational database using vector embeddings, and run automated risk audits via lightning-fast Large Language Models (LLMs).
 
-> **Live Demo:** [Insert a link to a 15-second animated GIF or a Loom/YouTube video showcasing a PDF upload and the resulting structured JSON risk analysis output].
+> **Live Demo:** TODO
 
 ---
 
@@ -58,7 +58,7 @@ The entire full-stack ecosystem is fully containerized. You can build and spin u
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com[YOUR_USERNAME]/legaltech-ai-saas.git
+   git clone https://github.com/jgascon/legaltech-ai-saas.git
    cd legaltech-ai-saas
    ```
 
@@ -104,6 +104,6 @@ ruff format
 ## Contact / Author
 
 Developed by **Jorge Gascon Perez**
-*   **LinkedIn:** [://linkedin.com](https://://linkedin.com)
+*   **LinkedIn:** [://linkedin.com](https://linkedin.com/jorgegasconperez)
 *   **Portfolio:** [jgascon.net](https://jgascon.net)
 *   **Email:** yickes.ltd@gmail.com
