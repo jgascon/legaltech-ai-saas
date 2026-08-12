@@ -104,6 +104,6 @@ ruff format
 ## Contact / Author
 
 Developed by **Jorge Gascon Perez**
-*   **LinkedIn:** [://linkedin.com](https://linkedin.com/jorgegasconperez)
+*   **LinkedIn:** [://linkedin.com/jorgegasconperez](https://linkedin.com/jorgegasconperez)
 *   **Portfolio:** [jgascon.net](https://jgascon.net)
 *   **Email:** yickes.ltd@gmail.com
